@@ -24,10 +24,17 @@ class YunHuMessageExporter(MessageExporter[Message]):
 
     def get_target(self, event: Event, bot: Bot | None = None) -> Target:
         if isinstance(event, MessageEvent):
+            if event.event.chat.chatType == "group":
+                return Target(
+                    event.event.chat.chatId,
+                    source=event.event.message.msgId,
+                    adapter=self.get_adapter(),
+                    self_id=bot.self_id if bot else None,
+                    scope=SupportScope.yunhu,
+                )
             return Target(
                 event.event.sender.senderId,
-                event.event.chat.chatId if event.event.chat.chatType == "group" else "",
-                private=(event.event.chat.chatType == "bot"),
+                private=True,
                 source=event.event.message.msgId,
                 adapter=self.get_adapter(),
                 self_id=bot.self_id if bot else None,
@@ -36,10 +43,18 @@ class YunHuMessageExporter(MessageExporter[Message]):
         if isinstance(event, NoticeEvent):
             if TYPE_CHECKING:
                 assert isinstance(event.event, BaseNotice)
+            if event.event.chatType == "group":
+                return Target(
+                    event.event.chatId,
+                    source=event.header.eventId,
+                    adapter=self.get_adapter(),
+                    self_id=bot.self_id if bot else None,
+                    scope=SupportScope.yunhu,
+                )
+            # 私聊通知中 chatId 可能为机器人ID, 应使用触发事件的用户ID
             return Target(
-                event.get_user_id(),
-                event.event.chatId,
-                private=(event.event.chatType == "user"),
+                event.event.userId or event.event.chatId,
+                private=True,
                 source=event.header.eventId,
                 adapter=self.get_adapter(),
                 self_id=bot.self_id if bot else None,
