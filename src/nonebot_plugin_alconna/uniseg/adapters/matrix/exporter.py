@@ -82,6 +82,8 @@ class MatrixMessageExporter(MessageExporter[Message]):
     @export
     async def text(self, seg: Text, bot: Bot | None) -> MessageSegment | list[MessageSegment]:
         styles = seg.extract_most_styles()
+        if "markdown" in styles:
+            return MessageSegment.markdown(seg.text)
         if "html" in styles:
             origin = seg.origin
             formatted_body = (

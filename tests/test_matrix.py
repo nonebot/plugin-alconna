@@ -73,6 +73,9 @@ def test_matrix_builder_and_export():
         ]
     )
 
+    markdown = UniMessage.style("**加粗**", "markdown").export_sync(adapter="Matrix")
+    assert markdown == Message(MessageSegment.markdown("**加粗**"))
+
 
 def test_matrix_builder_preserves_media_metadata_and_room_mention():
     from nonebot_plugin_alconna import AtAll, Audio, File, Image, Text, Video
@@ -139,8 +142,18 @@ async def test_matrix_exporter_sends_room_mention_and_sticker():
     assert sticker[0].data["content"] == b"webp"
     notice = await exporter.export([Text("notice", {(0, 6): ["notice"]})], None, False)
     emote = await exporter.export([Text("waves", {(0, 5): ["emote"]})], None, False)
+    markdown = await exporter.export(
+        [Text("# 标题\n\n这是 **加粗** 文本。").mark(None, None, "markdown")],
+        None,
+        False,
+    )
     assert notice[0].type == "notice"
     assert emote[0].type == "emote"
+    assert markdown[0].type == "html"
+    assert markdown[0].data["body"] == "标题\n\n这是 加粗 文本。"
+    assert markdown[0].data["formatted_body"] == (
+        "<h1>标题</h1>\n<p>这是 <strong>加粗</strong> 文本。</p>\n"
+    )
 
 
 @pytest.mark.asyncio()

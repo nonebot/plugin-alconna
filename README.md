@@ -95,7 +95,7 @@ async def _():
 | [Kritor](https://github.com/nonebot/adapter-kritor)                    | adapters.kritor                      |
 | [Tailchat](https://github.com/eya46/nonebot-adapter-tailchat)          | adapters.tailchat                    |
 | [Mail](https://github.com/mobyw/nonebot-adapter-mail)                  | adapters.mail                        |
-| Matrix                                                                 | adapters.matrix                      |
+| [Matrix](https://github.com/elysia-best/adapter-matrix)                | adapters.matrix                      |
 | [微信公众号](https://github.com/YangRucheng/nonebot-adapter-wxmp)           | adapters.wxmp                        |
 | [黑盒语音](https://github.com/lclbm/adapter-heybox)                        | adapters.heybox                      |
 | [Milky](https://github.com/nonebot/adapter-milky)                      | adapters.milky                       |
