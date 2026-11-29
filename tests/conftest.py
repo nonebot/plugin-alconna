@@ -1,15 +1,8 @@
 import os
-from pathlib import Path
 from typing import Any
 
 import nonebot
-import nonebot.adapters
 import pytest
-
-nonebot.adapters.__path__.append(
-    str((Path(__file__).parent.parent / ".." / "adapter-matrix" / "nonebot" / "adapters").resolve())
-)
-
 from nonebot.adapters.discord import Adapter as DiscordAdapter
 from nonebot.adapters.matrix import Adapter as MatrixAdapter
 from nonebot.adapters.onebot.v11 import Adapter as Onebot11Adapter
