@@ -151,9 +151,7 @@ async def test_matrix_exporter_sends_room_mention_and_sticker():
     assert emote[0].type == "emote"
     assert markdown[0].type == "html"
     assert markdown[0].data["body"] == "标题\n\n这是 加粗 文本。"
-    assert markdown[0].data["formatted_body"] == (
-        "<h1>标题</h1>\n<p>这是 <strong>加粗</strong> 文本。</p>\n"
-    )
+    assert markdown[0].data["formatted_body"] == ("<h1>标题</h1>\n<p>这是 <strong>加粗</strong> 文本。</p>\n")
 
 
 @pytest.mark.asyncio()
