@@ -2,7 +2,9 @@ from typing import TYPE_CHECKING
 
 from nonebot.adapters import Bot, Event
 from nonebot.adapters.matrix.bot import Bot as MatrixBot
+from nonebot.adapters.matrix.crypto.types import CryptoError
 from nonebot.adapters.matrix.event import MessageEvent
+from nonebot.adapters.matrix.exception import MatrixAdapterException
 from nonebot.adapters.matrix.message import MessageSegment, message_from_content
 
 from nonebot_plugin_alconna.uniseg.builder import MessageBuilder, build
@@ -132,13 +134,16 @@ class MatrixMessageBuilder(MessageBuilder[MessageSegment]):
         if not isinstance(bot, MatrixBot) or event.room_id is None:
             return Reply(reply_id)
 
-        target = await bot.get_room_event(room_id=event.room_id, event_id=reply_id)
-        if target.type == "m.room.encrypted":
-            if bot.crypto is None:
-                return Reply(reply_id)
-            target = await bot.crypto.decrypt_room_event(target, room_id=str(event.room_id))
-            if target is None:
-                return Reply(reply_id)
+        try:
+            target = await bot.get_room_event(room_id=event.room_id, event_id=reply_id)
+            if target.type == "m.room.encrypted":
+                if bot.crypto is None:
+                    return Reply(reply_id)
+                target = await bot.crypto.decrypt_room_event(target, room_id=str(event.room_id))
+                if target is None:
+                    return Reply(reply_id)
+        except (MatrixAdapterException, CryptoError):
+            return Reply(reply_id)
 
         if target.type != "m.room.message":
             return Reply(reply_id)

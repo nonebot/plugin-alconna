@@ -195,8 +195,11 @@ async def test_matrix_media_export_downloads_mxc(app: App, monkeypatch: pytest.M
 
 @pytest.mark.asyncio()
 async def test_matrix_image_fetch_downloads_mxc(app: App, monkeypatch: pytest.MonkeyPatch):
+    from nonebot.adapters.matrix.message import message_from_content
+
     from nonebot_plugin_alconna import Image
     from nonebot_plugin_alconna.uniseg import image_fetch
+    from nonebot_plugin_alconna.uniseg.adapters.matrix.builder import MatrixMessageBuilder
 
     async with app.test_api() as ctx:
         adapter = get_adapter(Adapter)
@@ -235,10 +238,15 @@ async def test_matrix_image_fetch_downloads_mxc(app: App, monkeypatch: pytest.Mo
                 return b"encrypted-image-bytes"
 
         bot.crypto = CryptoStub()
-        origin = MessageSegment.image("mxc://example.org/encrypted")
-        origin.data["file"] = {"url": "mxc://example.org/encrypted"}
-        encrypted_image = Image()
-        encrypted_image.origin = origin
+        encrypted_message = message_from_content(
+            {
+                "msgtype": "m.image",
+                "body": "encrypted.png",
+                "file": {"url": "mxc://example.org/encrypted"},
+            }
+        )
+        encrypted_image = MatrixMessageBuilder().generate(encrypted_message)[0]
+        assert isinstance(encrypted_image, Image)
         assert await image_fetch(make_message_event(), bot, {}, encrypted_image) == b"encrypted-image-bytes"
 
 
@@ -295,6 +303,37 @@ async def test_matrix_extract_reply_decrypts_encrypted_target(app: App):
         assert reply.id == "$origin:example.org"
         assert reply.msg == Message("decrypted content")
         assert reply.origin.type == "m.room.message"
+
+
+@pytest.mark.asyncio()
+async def test_matrix_extract_reply_falls_back_when_lookup_fails(app: App, monkeypatch: pytest.MonkeyPatch):
+    from nonebot.adapters.matrix.exception import MatrixAdapterException
+
+    from nonebot_plugin_alconna.uniseg.adapters.matrix.builder import MatrixMessageBuilder
+
+    async with app.test_api() as ctx:
+        adapter = get_adapter(Adapter)
+        bot = ctx.create_bot(
+            base=MatrixBot,
+            adapter=adapter,
+            self_id="@bot:example.org",
+            bot_info=BotInfo(
+                homeserver="https://matrix.example.org",
+                access_token="test-token",
+                user_id="@bot:example.org",
+            ),
+            self_info=WhoamiResponse(user_id="@bot:example.org"),
+        )
+
+        async def fail_lookup(*, room_id: str, event_id: str):
+            raise MatrixAdapterException
+
+        monkeypatch.setattr(bot, "get_room_event", fail_lookup)
+        reply = await MatrixMessageBuilder().extract_reply(make_message_event(reply="$missing:example.org"), bot)
+
+        assert reply is not None
+        assert reply.id == "$missing:example.org"
+        assert reply.msg is None
 
 
 @pytest.mark.asyncio()

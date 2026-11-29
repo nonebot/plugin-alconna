@@ -2,16 +2,16 @@ import asyncio
 
 import pytest
 from nonebot import get_adapter, get_driver, on_command
+from nonebot.adapters.matrix import Adapter as MatrixAdapter
+from nonebot.adapters.matrix import Bot as MatrixBot
+from nonebot.adapters.matrix.api.model import WhoamiResponse
+from nonebot.adapters.matrix.config import BotInfo
 from nonebot.adapters.onebot.v11 import Adapter as Onebot11Adapter
 from nonebot.adapters.onebot.v11 import Bot as Onebot11Bot
 from nonebot.adapters.onebot.v11 import MessageSegment
 from nonebot.adapters.onebot.v12 import Adapter as Onebot12Adapter
 from nonebot.adapters.onebot.v12 import Bot as Onebot12Bot
 from nonebot.adapters.qq import Adapter as QQAdapter
-from nonebot.adapters.matrix import Adapter as MatrixAdapter
-from nonebot.adapters.matrix import Bot as MatrixBot
-from nonebot.adapters.matrix.api.model import WhoamiResponse
-from nonebot.adapters.matrix.config import BotInfo
 from nonebot.adapters.qq import Bot as QQBot
 from nonebot.adapters.satori import Adapter as SatoriAdapter
 from nonebot.adapters.satori import Bot as SatoriBot

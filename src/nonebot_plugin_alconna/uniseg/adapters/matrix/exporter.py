@@ -25,6 +25,8 @@ from nonebot_plugin_alconna.uniseg.segment import (
     Voice,
 )
 
+from .media import download_matrix_media
+
 
 async def _media_content(seg: Media, bot: Bot | None) -> bytes:
     if seg.raw:
@@ -33,20 +35,17 @@ async def _media_content(seg: Media, bot: Bot | None) -> bytes:
         return Path(seg.path).read_bytes()
 
     origin = seg.origin
-    if isinstance(bot, MatrixBot) and isinstance(origin, MessageSegment) and isinstance(origin.data.get("file"), dict):
-        return await bot.encryption().download_encrypted_file(origin.data["file"])
+    encrypted_file = origin.data.get("file") if isinstance(origin, MessageSegment) else None
+    if isinstance(bot, MatrixBot) and isinstance(encrypted_file, dict):
+        return await download_matrix_media(bot, encrypted_file=encrypted_file)
 
     if seg.url and seg.url.startswith("mxc://"):
         if not isinstance(bot, MatrixBot):
             raise SerializeFailed("Matrix mxc media requires a Matrix bot")
         try:
-            server_name, media_id = seg.url[6:].split("/", 1)
-        except ValueError as exc:
-            raise SerializeFailed(f"invalid Matrix media URI: {seg.url}") from exc
-        content = await bot.download_media(server_name=server_name, media_id=media_id)
-        if isinstance(content, bytes):
-            return content
-        raise SerializeFailed("Matrix media download did not return bytes")
+            return await download_matrix_media(bot, uri=seg.url)
+        except (TypeError, ValueError) as exc:
+            raise SerializeFailed(str(exc)) from exc
 
     if seg.url and bot:
         response = await bot.adapter.request(Request("GET", seg.url))

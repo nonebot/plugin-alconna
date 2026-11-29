@@ -51,16 +51,16 @@ async def image_fetch(event: Event, bot: Bot, state: T_State, img: Image, **kwar
             return None
 
         origin = img.origin
-        if isinstance(origin, MessageSegment) and isinstance(origin.data.get("file"), dict):
-            return await bot.encryption().download_encrypted_file(origin.data["file"])
+        from .adapters.matrix.media import download_matrix_media
 
+        encrypted_file = origin.data.get("file") if isinstance(origin, MessageSegment) else None
+        if isinstance(encrypted_file, dict):
+            return await download_matrix_media(bot, encrypted_file=encrypted_file)
         if img.url and img.url.startswith("mxc://"):
             try:
-                server_name, media_id = img.url[6:].split("/", 1)
-            except ValueError:
+                return await download_matrix_media(bot, uri=img.url)
+            except (TypeError, ValueError):
                 return None
-            content = await bot.download_media(server_name=server_name, media_id=media_id)
-            return content if isinstance(content, bytes) else None
 
     if adapter_name == "RedProtocol":
         origin = img.origin
