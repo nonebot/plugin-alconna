@@ -222,7 +222,7 @@ dev = [
     "nonebot-adapter-efchat>=0.1.9.post2",
     "pytest-asyncio>=1.3.0",
     "nonebot-adapter-bilibili-live>=0.2.5",
-    "nonebot-adapter-yunhu>=0.1.6",
+    "nonebot-adapter-yunhu>=0.2.0",
     "nonebot-adapter-vocechat>=0.1.8",
 ]
 test = [

@@ -4,8 +4,8 @@
 [metadata]
 groups = ["default", "dev", "test"]
 strategy = []
-lock_version = "4.5.0"
-content_hash = "sha256:dd362921565e097f96e20a78ea7c0f7570feadd6d7148187bd76bda9520cfd89"
+lock_version = "4.5.1"
+content_hash = "sha256:18bd064210189487456149e1c99e6da4c42514bf1513fb65ef48b969d80faebc"
 
 [[metadata.targets]]
 requires_python = ">=3.10"
@@ -1828,18 +1828,18 @@ files = [
 
 [[package]]
 name = "nonebot-adapter-yunhu"
-version = "0.1.6"
-requires_python = "<4.0,>=3.9"
+version = "0.2.0"
+requires_python = "<4.0,>=3.10"
 summary = "A NoneBot adapter for YunHu"
 dependencies = [
-    "filetype<2.0.0,>=1.2.0",
     "nonebot2>=2.3.0",
+    "puremagic>=1.20",
     "pydantic!=2.5.0,!=2.5.1,<3.0.0,>=1.10.0",
     "typing-extensions>=4.3.0",
 ]
 files = [
-    {file = "nonebot_adapter_yunhu-0.1.6-py3-none-any.whl", hash = "sha256:703acd7b23e9c7d1b6ffeb2389cd5a06cd27135d99422083e437fa5d0639e208"},
-    {file = "nonebot_adapter_yunhu-0.1.6.tar.gz", hash = "sha256:b03bc43810c2121dcc1cec3fc67547a21ac8dcf1b8c7965f351f591f1333c02f"},
+    {file = "nonebot_adapter_yunhu-0.2.0-py3-none-any.whl", hash = "sha256:e0600cae03dae80a161117b0c7e221706bdb1e6ed5b38b57c4f37b3a26ca066a"},
+    {file = "nonebot_adapter_yunhu-0.2.0.tar.gz", hash = "sha256:456159cd595e80b8686e3576880019745dc123e8f3d8debab798669e4a0d1fad"},
 ]
 
 [[package]]
@@ -2251,6 +2251,15 @@ files = [
     {file = "protobuf-7.35.1-cp310-abi3-win_amd64.whl", hash = "sha256:230a75ddfc2de4806e56696ce9640c1cdfdb6543b7cfce98d42a4c0a0e7bdb87"},
     {file = "protobuf-7.35.1-py3-none-any.whl", hash = "sha256:4bc97768d8fe4ad6743c8a19403e314511ed9f6d13205b687e52421c023ac1b9"},
     {file = "protobuf-7.35.1.tar.gz", hash = "sha256:ce115a26fe0c39a2c29973d914d327e516a6455464489fe3cd1e51a1b354f81a"},
+]
+
+[[package]]
+name = "puremagic"
+version = "1.30"
+summary = "Pure python implementation of magic file detection"
+files = [
+    {file = "puremagic-1.30-py3-none-any.whl", hash = "sha256:5eeeb2dd86f335b9cfe8e205346612197af3500c6872dffebf26929f56e9d3c1"},
+    {file = "puremagic-1.30.tar.gz", hash = "sha256:f9ff7ac157d54e9cf3bff1addfd97233548e75e685282d84ae11e7ffee1614c9"},
 ]
 
 [[package]]
