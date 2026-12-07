@@ -4,8 +4,8 @@
 [metadata]
 groups = ["default", "dev", "test"]
 strategy = []
-lock_version = "4.5.1"
-content_hash = "sha256:18bd064210189487456149e1c99e6da4c42514bf1513fb65ef48b969d80faebc"
+lock_version = "4.6.0"
+content_hash = "sha256:2c2f4588c3a55cb14960402cbeb22302d13b5168780e5143ede2ad00da98d26c"
 
 [[metadata.targets]]
 requires_python = ">=3.10"
@@ -325,6 +325,16 @@ files = [
 ]
 
 [[package]]
+name = "base58"
+version = "2.1.1"
+requires_python = ">=3.5"
+summary = "Base58 and Base58Check implementation."
+files = [
+    {file = "base58-2.1.1-py3-none-any.whl", hash = "sha256:11a36f4d3ce51dfc1043f3218591ac4eb1ceb172919cebe05b52a5bcc8d245c2"},
+    {file = "base58-2.1.1.tar.gz", hash = "sha256:c5d0cb3f5b6e81e8e35da5754388ddcc6d0d14b6c6a132cb93d69ed580a7278c"},
+]
+
+[[package]]
 name = "betterproto"
 version = "2.0.0b7"
 requires_python = "<4.0,>=3.7"
@@ -348,6 +358,19 @@ summary = "The bidirectional mapping library for Python."
 files = [
     {file = "bidict-0.23.1-py3-none-any.whl", hash = "sha256:5dae8d4d79b552a71cbabc7deb25dfe8ce710b17ff41711e13010ead2abfc3e5"},
     {file = "bidict-0.23.1.tar.gz", hash = "sha256:03069d763bc387bbd20e7d49914e75fc4132a41937fa3405417e1a5a2d006d71"},
+]
+
+[[package]]
+name = "binapy"
+version = "0.8.0"
+requires_python = ">=3.8"
+summary = "Binary Data manipulation, for humans."
+dependencies = [
+    "typing-extensions>=4.3.0",
+]
+files = [
+    {file = "binapy-0.8.0-py3-none-any.whl", hash = "sha256:8af1e1e856900ef8b79ef32236e296127c9cf26414ec355982ff7ce5f173504d"},
+    {file = "binapy-0.8.0.tar.gz", hash = "sha256:570c5098d42f037ffb3d2e563998f3cff69ad25ca1f43f9c3815432dccd08233"},
 ]
 
 [[package]]
@@ -985,6 +1008,19 @@ files = [
 ]
 
 [[package]]
+name = "furl"
+version = "2.1.4"
+summary = "URL manipulation made simple."
+dependencies = [
+    "orderedmultidict>=1.0.1",
+    "six>=1.8.0",
+]
+files = [
+    {file = "furl-2.1.4-py2.py3-none-any.whl", hash = "sha256:da34d0b34e53ffe2d2e6851a7085a05d96922b5b578620a37377ff1dbeeb11c8"},
+    {file = "furl-2.1.4.tar.gz", hash = "sha256:877657501266c929269739fb5f5980534a41abd6bbabcb367c136d1d3b2a6015"},
+]
+
+[[package]]
 name = "grpclib"
 version = "0.4.9"
 requires_python = ">=3.10"
@@ -1179,6 +1215,21 @@ summary = "brain-dead simple config-ini parsing"
 files = [
     {file = "iniconfig-2.3.0-py3-none-any.whl", hash = "sha256:f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12"},
     {file = "iniconfig-2.3.0.tar.gz", hash = "sha256:c76315c77db068650d49c5b56314774a7804df16fee4402c1f19d6d15d8c4730"},
+]
+
+[[package]]
+name = "jwskate"
+version = "0.12.2"
+requires_python = ">=3.9"
+summary = "A Pythonic implementation of the JOSE / JSON Web Crypto related RFCs (JWS, JWK, JWA, JWT, JWE)"
+dependencies = [
+    "binapy>=0.8",
+    "cryptography>=3.4",
+    "typing-extensions>=4.3",
+]
+files = [
+    {file = "jwskate-0.12.2-py3-none-any.whl", hash = "sha256:fd10271bd651db8da7df256f7b5bcface84bf165a203b991ae05fb728f3d3aef"},
+    {file = "jwskate-0.12.2.tar.gz", hash = "sha256:7c38b036b633d689b31c89b358823dbc8c439e4c74596cb1fceb0dfe4cf9efce"},
 ]
 
 [[package]]
@@ -1669,6 +1720,24 @@ files = [
 ]
 
 [[package]]
+name = "nonebot-adapter-matrix"
+version = "0.6.0"
+requires_python = "<4.0.0,>=3.10"
+summary = "Matrix adapter for nonebot2"
+dependencies = [
+    "base58>=2.1.1",
+    "cryptography>=48.0.0",
+    "markdown-it-py<5,>=2.2.0",
+    "nonebot2>=2.4.4",
+    "python3-olm<4,>=3.2.16",
+    "requests-oauth2client>=1.8.0",
+]
+files = [
+    {file = "nonebot_adapter_matrix-0.6.0-py3-none-any.whl", hash = "sha256:0598742bc0cd3b9819172aaba943c7df8881f25cc5a8b657afcd19f54226f342"},
+    {file = "nonebot_adapter_matrix-0.6.0.tar.gz", hash = "sha256:465ee81061b64110285392bad0aa1970221f7a42cc72847a0fbce624356c2024"},
+]
+
+[[package]]
 name = "nonebot-adapter-milky"
 version = "1.2.0"
 requires_python = ">=3.10"
@@ -2036,6 +2105,18 @@ summary = "Simple library that provides local storage folder detect"
 files = [
     {file = "nonestorage-0.1.0-py3-none-any.whl", hash = "sha256:35811adf67c680c272bcb71fa9d6c3613cc2d1bb79f5bfc7d83c4412a79537cb"},
     {file = "nonestorage-0.1.0.tar.gz", hash = "sha256:818232236455c79cabbb69e716f73aa1b9c21d579f1c1fcbdba273b60bac72d9"},
+]
+
+[[package]]
+name = "orderedmultidict"
+version = "1.0.2"
+summary = "Ordered Multivalue Dictionary"
+dependencies = [
+    "six>=1.8.0",
+]
+files = [
+    {file = "orderedmultidict-1.0.2-py2.py3-none-any.whl", hash = "sha256:ab5044c1dca4226ae4c28524cfc5cc4c939f0b49e978efa46a6ad6468049f79b"},
+    {file = "orderedmultidict-1.0.2.tar.gz", hash = "sha256:16a7ae8432e02cc987d2d6d5af2df5938258f87c870675c73ee77a0920e6f4a6"},
 ]
 
 [[package]]
@@ -2621,6 +2702,38 @@ files = [
 ]
 
 [[package]]
+name = "python3-olm"
+version = "3.2.20"
+requires_python = "<4.0.0,>=3.9"
+summary = "python CFFI bindings for the olm cryptographic ratchet library"
+dependencies = [
+    "cffi>=1.0.0",
+]
+files = [
+    {file = "python3_olm-3.2.20-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:031bd06bbadd60fb5745e709f1524be4c8377f7076b6c808ac74c9529f52991a"},
+    {file = "python3_olm-3.2.20-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7440846982aaf19265e3d5e2ae9f2b3cc3632b9451c1e883d878e77ee0693f63"},
+    {file = "python3_olm-3.2.20-cp310-cp310-manylinux_2_39_x86_64.whl", hash = "sha256:7151cfc7cb18b85a96ee5460e60482959d45acb50f3b04f27ac88da3f0046aa7"},
+    {file = "python3_olm-3.2.20-cp310-cp310-win_amd64.whl", hash = "sha256:4a4e1af873df786d2e54c25863771a97d5812cc8ce7740cb9079d867612c7b55"},
+    {file = "python3_olm-3.2.20-cp311-cp311-macosx_11_0_universal2.whl", hash = "sha256:dc69766b75778c344ddc5511d5e97892d9811a5a160dc978843c1aff5e4225e2"},
+    {file = "python3_olm-3.2.20-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a6fb169146a8b7531b133bf131b5f90e72f76825d4955a55a1b96c2e3847ccc2"},
+    {file = "python3_olm-3.2.20-cp311-cp311-manylinux_2_39_x86_64.whl", hash = "sha256:9f5fe71c1efba6e9e971865a86916c1de99a1ee3105ac68d12ae966a6875f905"},
+    {file = "python3_olm-3.2.20-cp311-cp311-win_amd64.whl", hash = "sha256:a0c196325dee428e69bb3eb7640c0c58e77e1789fb9edff03aa8eaf1850103f6"},
+    {file = "python3_olm-3.2.20-cp312-cp312-macosx_11_0_universal2.whl", hash = "sha256:c5baa2343367d35de1f1547cee300e4a217017960817f16340680fdd94df3100"},
+    {file = "python3_olm-3.2.20-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:24b21d61338fe3f378958995b19fe082df4d187e70088fcb6eea709f3bae0649"},
+    {file = "python3_olm-3.2.20-cp312-cp312-manylinux_2_39_x86_64.whl", hash = "sha256:c178f44cdf84d011febfe21b1e989813e415b44e8e924e6fdc4e3a69452e37c0"},
+    {file = "python3_olm-3.2.20-cp312-cp312-win_amd64.whl", hash = "sha256:3baf7769417db0e0757a228a887bd04a477ea5e896cf88202ba94773d4c170c7"},
+    {file = "python3_olm-3.2.20-cp313-cp313-macosx_15_0_arm64.whl", hash = "sha256:f3cb6fadccab41cab03623c6345602142bd81ddc9c7fb72ddd6cdd74b2d52134"},
+    {file = "python3_olm-3.2.20-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2d5afd94c80add8a439179ec32d7ddacd63afe2cc6a159778b3010e4b2bcf702"},
+    {file = "python3_olm-3.2.20-cp313-cp313-manylinux_2_39_x86_64.whl", hash = "sha256:87b6e7ccbc4b9410ffa5a89667d5de2f153a5e95b7ab3be1f09a14d9858f0a0a"},
+    {file = "python3_olm-3.2.20-cp313-cp313-win_amd64.whl", hash = "sha256:d39e46d8fad7d9802d67a3d4a4424ccd0689580028e902b4d25b316ba20ce5b3"},
+    {file = "python3_olm-3.2.20-cp314-cp314-macosx_15_0_arm64.whl", hash = "sha256:0965b67fdd89f826b2c2425253b868157aad70537ed9073a5df79380e1c78b70"},
+    {file = "python3_olm-3.2.20-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6defa12331246525cc8700fee791f00e8882a0624919a6fc79dacaf7837bbb72"},
+    {file = "python3_olm-3.2.20-cp314-cp314-manylinux_2_39_x86_64.whl", hash = "sha256:7c43118bf99fd289d1ac9812f3b800050959afc866b4b34988bf38368d816b78"},
+    {file = "python3_olm-3.2.20-cp314-cp314-win_amd64.whl", hash = "sha256:3daf9a9337320fc1db7cfcd358d4637ebcb8337118d5d3a4f911aae9376f78dd"},
+    {file = "python3_olm-3.2.20.tar.gz", hash = "sha256:aa57e21a824c6e9b284f50a99819c6c5ef6ecc3f29bd7b3bf05c89e7321e634d"},
+]
+
+[[package]]
 name = "pytokens"
 version = "0.4.1"
 requires_python = ">=3.8"
@@ -2739,6 +2852,23 @@ dependencies = [
 files = [
     {file = "requests-2.34.2-py3-none-any.whl", hash = "sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"},
     {file = "requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"},
+]
+
+[[package]]
+name = "requests-oauth2client"
+version = "1.8.0"
+requires_python = ">=3.9"
+summary = "An OAuth2.x client based on `requests`."
+dependencies = [
+    "attrs>=25.3.0",
+    "binapy>=0.8",
+    "furl>=2.1.4",
+    "jwskate>=0.12.2",
+    "requests>=2.32.5",
+]
+files = [
+    {file = "requests_oauth2client-1.8.0-py3-none-any.whl", hash = "sha256:afff45c7dcabe3d7762bcc3e25c002b3645cee6f3ce99776dff54c1f6048b83d"},
+    {file = "requests_oauth2client-1.8.0.tar.gz", hash = "sha256:a550f18c41bae5082548257b8a4cd453da6315552f451fc81352c2aaa79b89b3"},
 ]
 
 [[package]]
