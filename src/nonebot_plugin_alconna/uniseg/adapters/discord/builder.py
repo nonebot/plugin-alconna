@@ -1,10 +1,9 @@
 from mimetypes import guess_type
-from typing import TYPE_CHECKING
 
 from nonebot.adapters import Bot, Event
-from nonebot.adapters.discord import MessageEvent
 from nonebot.adapters.discord.api.model import Button as ButtonModel
-from nonebot.adapters.discord.api.model import TextInput
+from nonebot.adapters.discord.api.model import MessageReference, TextInput
+from nonebot.adapters.discord.api.types import is_unset
 from nonebot.adapters.discord.message import (
     AttachmentSegment,
     ComponentSegment,
@@ -32,6 +31,12 @@ from nonebot_plugin_alconna.uniseg.segment import (
     Reply,
     Video,
 )
+
+
+def _build_reply(reference: MessageReference) -> Reply | None:
+    if is_unset(reference.message_id):
+        return None
+    return Reply(str(reference.message_id), origin=reference)
 
 
 class DiscordMessageBuilder(MessageBuilder):
@@ -83,7 +88,7 @@ class DiscordMessageBuilder(MessageBuilder):
 
     @build("reference")
     def reference(self, seg: ReferenceSegment):
-        return Reply(seg.data["reference"].message_id, origin=seg.data["reference"])  # type: ignore
+        return _build_reply(seg.data["reference"])
 
     @build("component")
     def component(self, seg: ComponentSegment):
@@ -121,12 +126,6 @@ class DiscordMessageBuilder(MessageBuilder):
         return Other(seg)
 
     async def extract_reply(self, event: Event, bot: Bot):
-        if TYPE_CHECKING:
-            assert isinstance(event, MessageEvent)
-
-        if hasattr(event, "message_reference") and hasattr(event.message_reference, "message_id"):
-            return Reply(
-                event.message_reference.message_id,  # type: ignore
-                origin=event.message_reference,  # type: ignore
-            )
+        if isinstance(reference := getattr(event, "message_reference", None), MessageReference):
+            return _build_reply(reference)
         return None
