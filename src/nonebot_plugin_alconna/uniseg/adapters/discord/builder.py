@@ -33,12 +33,6 @@ from nonebot_plugin_alconna.uniseg.segment import (
 )
 
 
-def _build_reply(reference: MessageReference) -> Reply | None:
-    if is_unset(reference.message_id):
-        return None
-    return Reply(str(reference.message_id), origin=reference)
-
-
 class DiscordMessageBuilder(MessageBuilder):
     @classmethod
     def get_adapter(cls) -> SupportAdapter:
@@ -88,7 +82,9 @@ class DiscordMessageBuilder(MessageBuilder):
 
     @build("reference")
     def reference(self, seg: ReferenceSegment):
-        return _build_reply(seg.data["reference"])
+        ref = seg.data["reference"]
+        if not is_unset(ref.message_id):
+            return Reply(str(ref.message_id), origin=ref)
 
     @build("component")
     def component(self, seg: ComponentSegment):
@@ -126,6 +122,6 @@ class DiscordMessageBuilder(MessageBuilder):
         return Other(seg)
 
     async def extract_reply(self, event: Event, bot: Bot):
-        if isinstance(reference := getattr(event, "message_reference", None), MessageReference):
-            return _build_reply(reference)
-        return None
+        ref = getattr(event, "message_reference", None)
+        if isinstance(ref, MessageReference) and not is_unset(ref.message_id):
+            return Reply(str(ref.message_id), origin=ref)
