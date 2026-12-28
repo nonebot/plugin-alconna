@@ -17,12 +17,13 @@ from nonebot.adapters import Bot, Event, Message
 from nonebot.compat import PydanticUndefined
 from nonebot.dependencies import Dependent, Param
 from nonebot.internal.params import DependencyCache, DependParam, DependsInner
+from nonebot.message import event_preprocessor
 from nonebot.typing import T_State, _DependentCallable
 from pydantic.fields import FieldInfo
-from tarina import LRU, lang
+from tarina import lang
 
 from .config import Config
-from .uniseg import UniMessage, get_message_id
+from .uniseg import UniMessage
 
 OutputType = Literal["help", "shortcut", "completion", "error"]
 T = TypeVar("T")
@@ -174,8 +175,12 @@ class DefaultExtension(Extension):
 
 _callbacks = set()
 
-unimsg_cache: LRU[str, UniMessage] = LRU(16)
-unimsg_origin_cache: LRU[str, UniMessage] = LRU(16)
+
+@event_preprocessor
+async def _init_message_cache(state: T_State):
+    if cache_msg:
+        # NoneBot shallow-copies the event state for each matcher.
+        state["_alc_message_cache"] = {}
 
 
 @dataclass
@@ -197,19 +202,17 @@ class SelectedExtensions:
         if exc is not None:
             raise exc
         if event.get_type() == "message":
-            msg_id = get_message_id(event, bot)
-            if use_origin and cache_msg and (uni_msg := unimsg_origin_cache.get(msg_id)) is not None:
-                return uni_msg
-            if cache_msg and (uni_msg := unimsg_cache.get(msg_id)) is not None:
-                return uni_msg
-            msg = event.get_message()
-            uni_msg = UniMessage.of(message=msg, bot=bot)
-            unimsg_cache[msg_id] = uni_msg
-            if (ori_msg := getattr(event, "original_message", None)) is not None:
-                ori_uni_msg = await UniMessage.of(message=ori_msg, bot=bot).attach_reply(event=event, bot=bot)
-                unimsg_origin_cache[msg_id] = ori_uni_msg
-                if use_origin:
-                    return ori_uni_msg
+            cache: dict[bool, UniMessage] | None = state.get("_alc_message_cache")
+            original = getattr(event, "original_message", None) if use_origin else None
+            is_original = original is not None
+            if cache is not None and is_original in cache:
+                return cache[is_original]
+            if original is not None:
+                uni_msg = await UniMessage.of(message=original, bot=bot).attach_reply(event=event, bot=bot)
+            else:
+                uni_msg = UniMessage.of(message=event.get_message(), bot=bot)
+            if cache is not None:
+                cache[is_original] = uni_msg
             return uni_msg
         return None
 

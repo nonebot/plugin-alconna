@@ -29,3 +29,10 @@ async def test_use_origin(app: App):
         ctx.receive_event(bot, event)
         ctx.should_call_send(event, "ok")
         ctx.should_call_send(event, "ok1")
+
+        other = fake_message_event_satori(message=Message("ALClog"), original_message=Message("log"))
+        other.channel.id = "2"
+        other.message.id = event.message.id
+        ctx.receive_event(bot, other)
+        ctx.should_not_pass_rule(test_cmd)
+        ctx.should_not_pass_rule(test_cmd1)
