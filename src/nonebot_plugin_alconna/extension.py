@@ -177,7 +177,7 @@ _callbacks = set()
 
 
 @event_preprocessor
-async def _init_message_cache(state: T_State):
+async def _(state: T_State):
     if cache_msg:
         # NoneBot shallow-copies the event state for each matcher.
         state["_alc_message_cache"] = {}
