@@ -147,7 +147,10 @@ class MilkyMessageExporter(MessageExporter["Message"]):
 
     @export
     async def file(self, seg: File, bot: Bot | None) -> "MessageSegment":
-        filename = seg.name if seg.name != seg.__default_name__ else None
+        # 原始字节没有自己的文件名, 此时段上的 name (默认值或嗅探结果) 就是唯一可用的名字,
+        # 因此默认名 "file.bin" 对 raw 是合法文件名而非占位符; url 仍要求显式提供名字.
+        named = seg.name != seg.__default_name__ or bool(seg.raw)
+        filename = seg.name if named else None
         if seg.path:
             return MessageSegment(
                 "$milky:file", {"uri": Path(seg.path).resolve().as_uri(), "name": filename or Path(seg.path).name}

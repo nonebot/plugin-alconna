@@ -1,10 +1,9 @@
 from mimetypes import guess_type
-from typing import TYPE_CHECKING
 
 from nonebot.adapters import Bot, Event
-from nonebot.adapters.discord import MessageEvent
 from nonebot.adapters.discord.api.model import Button as ButtonModel
-from nonebot.adapters.discord.api.model import TextInput
+from nonebot.adapters.discord.api.model import MessageReference, TextInput
+from nonebot.adapters.discord.api.types import is_unset
 from nonebot.adapters.discord.message import (
     AttachmentSegment,
     ComponentSegment,
@@ -83,7 +82,9 @@ class DiscordMessageBuilder(MessageBuilder):
 
     @build("reference")
     def reference(self, seg: ReferenceSegment):
-        return Reply(seg.data["reference"].message_id, origin=seg.data["reference"])  # type: ignore
+        ref = seg.data["reference"]
+        if not is_unset(ref.message_id):
+            return Reply(str(ref.message_id), origin=ref)
 
     @build("component")
     def component(self, seg: ComponentSegment):
@@ -121,12 +122,6 @@ class DiscordMessageBuilder(MessageBuilder):
         return Other(seg)
 
     async def extract_reply(self, event: Event, bot: Bot):
-        if TYPE_CHECKING:
-            assert isinstance(event, MessageEvent)
-
-        if hasattr(event, "message_reference") and hasattr(event.message_reference, "message_id"):
-            return Reply(
-                event.message_reference.message_id,  # type: ignore
-                origin=event.message_reference,  # type: ignore
-            )
-        return None
+        ref = getattr(event, "message_reference", None)
+        if isinstance(ref, MessageReference) and not is_unset(ref.message_id):
+            return Reply(str(ref.message_id), origin=ref)

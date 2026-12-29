@@ -23,6 +23,7 @@ class SupportAdapter(str, Enum):
     kritor = "Kritor"
     kook = "Kaiheila"
     mail = "Mail"
+    matrix = "Matrix"
     milky = "Milky"
     minecraft = "Minecraft"
     mirai = "Mirai"
@@ -58,6 +59,7 @@ class SupportScope(str, Enum):
     heybox = "Heybox"
     kook = "Kaiheila"
     mail = "Mail"
+    matrix = "Matrix"
     minecraft = "Minecraft"
     github = "GitHub"
     console = "Console"
@@ -138,6 +140,7 @@ class SupportAdapterModule(str, Enum):
     kritor = "nonebot.adapters.kritor"
     kook = "nonebot.adapters.kaiheila"
     mail = "nonebot.adapters.mail"
+    matrix = "nonebot.adapters.matrix"
     milky = "nonebot.adapters.milky"
     minecraft = "nonebot.adapters.minecraft"
     mirai = "nonebot.adapters.mirai"
@@ -157,6 +160,7 @@ class SupportAdapterModule(str, Enum):
 UNISEG_MESSAGE: Literal["_alc_uniseg_message"] = "_alc_uniseg_message"
 UNISEG_TARGET: Literal["_alc_uniseg_target"] = "_alc_uniseg_target"
 UNISEG_MESSAGE_ID: Literal["_alc_uniseg_message_id"] = "_alc_uniseg_message_id"
+UNISEG_BUTTON_INTERACTION: Literal["_alc_uniseg_button_interaction"] = "_alc_uniseg_button_interaction"
 
 
 class SerializeFailed(Exception): ...

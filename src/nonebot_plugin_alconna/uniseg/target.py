@@ -494,6 +494,11 @@ async def select_mail(target: "Target", bot: Bot):
     return not hasattr(bot, "platform") or bot.platform == "mail"
 
 
+@_register(SupportScope.matrix)
+async def select_matrix(target: "Target", bot: Bot):
+    return not target.channel and bot.adapter.get_name() == SupportAdapter.matrix
+
+
 @_register(SupportScope.heybox)
 async def select_heybox(target: "Target", bot: Bot):
     if not target.channel:
@@ -515,3 +520,10 @@ async def select_bililive(target: "Target", bot: Bot):
     if target.channel or target.private:
         return False
     return bot.adapter.get_name() == SupportAdapter.bililive
+
+
+@_register(SupportScope.yunhu)
+async def select_yunhu(target: "Target", bot: Bot):
+    if target.channel:
+        return False
+    return bot.adapter.get_name() == SupportAdapter.yunhu
