@@ -2,6 +2,7 @@ import pytest
 from arclet.alconna import Alconna, Args
 from nonebot import get_adapter, on_message
 from nonebot.adapters.qq import Adapter, Bot, Message, MessageSegment
+from nonebot.adapters.qq.config import BotInfo
 from nonebot.adapters.qq.event import C2CMessageCreateEvent, GroupMessageCreateEvent
 from nonebot.adapters.qq.models import (
     Action,
@@ -33,8 +34,9 @@ def test_qq_sent_reply_id(model):
         exporter.get_reply(type_validate_python(model, {"id": "ROBOT1.0_SENT"}))
 
 
+@pytest.mark.asyncio()
 @pytest.mark.parametrize("model", [C2CMessageCreateEvent, GroupMessageCreateEvent])
-def test_qq_received_reply_id(model):
+async def test_qq_target_reply_preserves_message_id(model, monkeypatch):
     from nonebot_plugin_alconna.uniseg.adapters.qq.exporter import QQMessageExporter
 
     exporter = QQMessageExporter()
@@ -53,8 +55,20 @@ def test_qq_received_reply_id(model):
     assert exporter.get_message_id(type_validate_python(model, data)) == "ROBOT1.0_RECEIVED"
     data["message_scene"] = {"source": "chat", "ext": ["ref_msg_idx=REFIDX_OTHER", "msg_idx=REFIDX_RECEIVED=="]}
     event = type_validate_python(model, data)
-    assert exporter.get_message_id(event) == "REFIDX_RECEIVED=="
-    assert exporter.get_target(event).source == "ROBOT1.0_RECEIVED"
+    message_id = exporter.get_message_id(event)
+    assert message_id == "ROBOT1.0_RECEIVED"
+
+    async def request(self, req):
+        assert req.json["msg_id"] == "ROBOT1.0_RECEIVED"
+        assert req.json["message_reference"]["message_id"] == "REFIDX_RECEIVED=="
+        return {"id": "ROBOT1.0_SENT"}
+
+    monkeypatch.setattr(Bot, "_request", request)
+    bot = Bot(get_adapter(Adapter), "1001", BotInfo(id="1001", secret="test"))
+    target = exporter.get_target(event, bot)
+    message = Message(MessageSegment.reference(message_id)) + "reply"
+    result = await exporter.send_to(target, bot, message)
+    assert result.id == "ROBOT1.0_SENT"
 
 
 @pytest.mark.asyncio()

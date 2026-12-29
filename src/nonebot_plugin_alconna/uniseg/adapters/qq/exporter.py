@@ -37,7 +37,7 @@ from nonebot.adapters.qq.models.common import (
 )
 from nonebot.adapters.qq.models.common import Button as ButtonModel
 from nonebot.adapters.qq.models.guild import Message as GuildMessage
-from tarina import LRU, lang
+from tarina import lang
 
 from nonebot_plugin_alconna.uniseg.constraint import SupportScope
 from nonebot_plugin_alconna.uniseg.exporter import MessageExporter, SerializeFailed, SupportAdapter, Target, export
@@ -84,19 +84,7 @@ class ButtonRowSegment(MessageSegment):
         return "<$qq.button_row>"
 
 
-def _get_msg_idx(event: C2CMessageCreateEvent | GroupMessageCreateEvent) -> str | None:
-    if event.message_scene:
-        for ext in event.message_scene.ext:
-            if ext.startswith("msg_idx="):
-                return ext.removeprefix("msg_idx=") or event.msg_idx
-    return event.msg_idx
-
-
 class QQMessageExporter(MessageExporter[Message]):
-    def __init__(self):
-        super().__init__()
-        self.id_ref_cache = LRU(16)
-
     @classmethod
     def get_adapter(cls) -> SupportAdapter:
         return SupportAdapter.qq
@@ -179,23 +167,18 @@ class QQMessageExporter(MessageExporter[Message]):
                 self_id=bot.self_id if bot else None,
                 scope=SupportScope.qq_api,
             )
-        if isinstance(event, C2CMessageCreateEvent):
+        if isinstance(event, (C2CMessageCreateEvent, GroupMessageCreateEvent)):
+            private = isinstance(event, C2CMessageCreateEvent)
             return Target(
-                str(event.author.id),
-                private=True,
-                source=str(event.id),
+                event.author.id if private else event.group_openid,
+                private=private,
+                source=event.id,
                 adapter=self.get_adapter(),
                 self_id=bot.self_id if bot else None,
-                extra={"qq.reply_seq": event._reply_seq},
-                scope=SupportScope.qq_api,
-            )
-        if isinstance(event, GroupMessageCreateEvent):
-            return Target(
-                event.group_openid,
-                source=str(event.id),
-                adapter=self.get_adapter(),
-                self_id=bot.self_id if bot else None,
-                extra={"qq.reply_seq": event._reply_seq},
+                extra={
+                    "qq.reply_seq": event._reply_seq,
+                    "qq.ref_idx": event.message_scene.msg_idx if event.message_scene else None,
+                },
                 scope=SupportScope.qq_api,
             )
         if isinstance(event, InteractionCreateEvent):
@@ -263,10 +246,10 @@ class QQMessageExporter(MessageExporter[Message]):
             if event.data.resolved.message_id is None:
                 raise NotImplementedError("QQ interaction has no source message ID")
             return event.data.resolved.message_id
-        if isinstance(event, (C2CMessageCreateEvent, GroupMessageCreateEvent)):
-            # QQ references use msg_idx, while Target.source must keep the API's msg_id.
-            return _get_msg_idx(event) or event.id
-        assert isinstance(event, GuildMessageEvent)
+        assert isinstance(
+            event,
+            (GuildMessageEvent, C2CMessageCreateEvent, GroupMessageCreateEvent),
+        )
         return str(event.id)
 
     @export
@@ -432,8 +415,6 @@ class QQMessageExporter(MessageExporter[Message]):
         if isinstance(target, Event):
             assert isinstance(target, QQEvent)
             if isinstance(target, (C2CMessageCreateEvent, GroupMessageCreateEvent)):
-                if ref_idx := _get_msg_idx(target):
-                    self.id_ref_cache[target.id] = ref_idx
                 message = message.exclude("mention_channel")
             return await bot.send(event=target, message=message, **kwargs)
 
@@ -479,7 +460,7 @@ class QQMessageExporter(MessageExporter[Message]):
                 message=message,
                 msg_id=target.source,
                 msg_seq=target.extra.get("qq.reply_seq"),
-                msg_ref_id=self.id_ref_cache.get(target.source),
+                msg_ref_id=target.extra.get("qq.ref_idx"),
                 **kwargs,
             )
         else:
@@ -488,7 +469,7 @@ class QQMessageExporter(MessageExporter[Message]):
                 message=message,
                 msg_id=target.source,
                 msg_seq=target.extra.get("qq.reply_seq"),
-                msg_ref_id=self.id_ref_cache.get(target.source),
+                msg_ref_id=target.extra.get("qq.ref_idx"),
                 **kwargs,
             )
         return res
@@ -597,14 +578,8 @@ class QQMessageExporter(MessageExporter[Message]):
     def get_reply(self, mid: Any):
         if isinstance(mid, GuildMessage):
             return Reply(mid.id)
-        if isinstance(mid, (PostGroupMessagesReturn, PostC2CMessagesReturn)):
-            # nonebot-adapter-qq 1.7.4 added ext_info to send receipts.
-            ext_info = getattr(mid, "ext_info", None)
-            if ext_info and ext_info.ref_idx:
-                return Reply(ext_info.ref_idx)
-            ref_idx = self.id_ref_cache.get(mid.id) if mid.id else None
-            if ref_idx:
-                return Reply(ref_idx)
+        if isinstance(mid, (PostGroupMessagesReturn, PostC2CMessagesReturn)) and mid.ext_info and mid.ext_info.ref_idx:
+            return Reply(mid.ext_info.ref_idx)
         if isinstance(mid, str):
-            return Reply(self.id_ref_cache.get(mid, mid))
+            return Reply(mid)
         raise NotImplementedError
