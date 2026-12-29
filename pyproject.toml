@@ -248,4 +248,5 @@ test = [
     "nonebot-adapter-telegram>=0.1.0b20",
     "nonebot-adapter-kaiheila>=0.3.4",
     "nonebot-adapter-console>=0.10.0",
+    "nonebot-adapter-milky>=1.2.0",
 ]
