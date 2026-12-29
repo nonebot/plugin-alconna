@@ -1,16 +1,39 @@
 import pytest
 from arclet.alconna import Alconna, Args, CommandMeta, Option, Subcommand
 from nonebot import get_adapter
-from nonebot.adapters.discord import Adapter, Bot
+from nonebot.adapters.discord import Adapter, Bot, MessageSegment
 from nonebot.adapters.discord.api.model import (
     ApplicationCommandData,
     ApplicationCommandInteractionDataOption,
+    MessageReference,
     Snowflake,
 )
 from nonebot.adapters.discord.api.types import ApplicationCommandOptionType, ApplicationCommandType
 from nonebug import App
 
-from tests.fake import fake_discord_interaction_event
+from tests.fake import fake_discord_interaction_event, fake_message_event_discord
+
+
+@pytest.mark.asyncio()
+async def test_discord_reply_id(app: App):
+    from nonebot_plugin_alconna.uniseg import Other, Reply
+    from nonebot_plugin_alconna.uniseg.adapters.discord.builder import DiscordMessageBuilder
+
+    builder = DiscordMessageBuilder()
+    event = fake_message_event_discord("hello")
+    async with app.test_api() as ctx:
+        bot = ctx.create_bot(base=Bot, adapter=get_adapter(Adapter), bot_info=None, self_id="12345", auto_connect=False)
+        assert await builder.extract_reply(event, bot) is None
+
+        event.message_reference = MessageReference(message_id=Snowflake(1234567890))
+        segment = builder.convert(MessageSegment.reference(event.message_reference))
+        reply = await builder.extract_reply(event, bot)
+        assert isinstance(segment, Reply) and segment.id == "1234567890"
+        assert isinstance(reply, Reply) and reply.id == "1234567890"
+
+        event.message_reference = MessageReference(channel_id=event.channel_id)
+        assert isinstance(builder.convert(MessageSegment.reference(event.message_reference)), Other)
+        assert await builder.extract_reply(event, bot) is None
 
 
 @pytest.mark.asyncio()
