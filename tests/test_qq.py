@@ -2,6 +2,7 @@ import pytest
 from arclet.alconna import Alconna, Args
 from nonebot import get_adapter, on_message
 from nonebot.adapters.qq import Adapter, Bot, Message, MessageSegment
+from nonebot.adapters.qq.event import C2CMessageCreateEvent, GroupMessageCreateEvent
 from nonebot.adapters.qq.models import (
     Action,
     InlineKeyboard,
@@ -10,12 +11,50 @@ from nonebot.adapters.qq.models import (
     MessageMarkdown,
     MessageMarkdownParams,
     Permission,
+    PostC2CMessagesReturn,
+    PostGroupMessagesReturn,
     RenderData,
 )
 from nonebot.adapters.qq.models import Button as QQButton
+from nonebot.compat import type_validate_python
 from nonebug import App
 
 from tests.fake import fake_message_event_guild
+
+
+@pytest.mark.parametrize("model", [PostC2CMessagesReturn, PostGroupMessagesReturn])
+def test_qq_sent_reply_id(model):
+    from nonebot_plugin_alconna.uniseg.adapters.qq.exporter import QQMessageExporter
+
+    exporter = QQMessageExporter()
+    result = type_validate_python(model, {"id": "ROBOT1.0_SENT", "ext_info": {"ref_idx": "REFIDX_SENT=="}})
+    assert exporter.get_reply(result).id == "REFIDX_SENT=="
+    with pytest.raises(NotImplementedError):
+        exporter.get_reply(type_validate_python(model, {"id": "ROBOT1.0_SENT"}))
+
+
+@pytest.mark.parametrize("model", [C2CMessageCreateEvent, GroupMessageCreateEvent])
+def test_qq_received_reply_id(model):
+    from nonebot_plugin_alconna.uniseg.adapters.qq.exporter import QQMessageExporter
+
+    exporter = QQMessageExporter()
+    data = {
+        "id": "ROBOT1.0_RECEIVED",
+        "content": "hello",
+        "timestamp": "2026-11-03T12:43:27+08:00",
+        "author": {"id": "42", "user_openid": "42"},
+    }
+    if model is GroupMessageCreateEvent:
+        data.update(
+            group_id="100",
+            group_openid="100",
+            author={"id": "42", "member_openid": "42", "bot": False, "member_role": "member"},
+        )
+    assert exporter.get_message_id(type_validate_python(model, data)) == "ROBOT1.0_RECEIVED"
+    data["message_scene"] = {"source": "chat", "ext": ["ref_msg_idx=REFIDX_OTHER", "msg_idx=REFIDX_RECEIVED=="]}
+    event = type_validate_python(model, data)
+    assert exporter.get_message_id(event) == "REFIDX_RECEIVED=="
+    assert exporter.get_target(event).source == "ROBOT1.0_RECEIVED"
 
 
 @pytest.mark.asyncio()
