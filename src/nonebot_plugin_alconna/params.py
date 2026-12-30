@@ -1,6 +1,7 @@
 import inspect
+import weakref
 from contextlib import AsyncExitStack
-from typing import Annotated, Any, ClassVar, Literal, Optional, TypeVar, Union, overload
+from typing import Annotated, Any, Callable, ClassVar, Literal, Optional, TypeVar, Union, overload
 from typing_extensions import Self, get_args, override
 
 from arclet.alconna import Alconna, Arparma, Duplication, Empty
@@ -338,17 +339,34 @@ class _Dispatch:
         additional: CHECK | None = None,
     ):
         self.fn = assign(path, value, or_not, additional)
-        self.result = None
+        self.results: dict[int, tuple[Callable[[], Event | None], CommandResult]] = {}
 
-    def set(self, arp: AlcResult):
-        self.result = arp
+    def set(self, event: Event, arp: AlcResult):
+        key = id(event)
+
+        def _cleanup(_ref: Any, k: int = key):
+            self.results.pop(k, None)
+
+        try:
+            ref: Callable[[], Event | None] = weakref.ref(event, _cleanup)
+        except TypeError:
+            # 事件类型不支持弱引用时退化为强引用，并在条目过多时进行上限清理
+            ref = lambda e=event: e  # noqa: E731
+        self.results[key] = (ref, arp)
+        if len(self.results) > 256:
+            self.results.pop(next(iter(self.results)), None)
 
     async def __call__(self, _state: T_State, event: Event, bot: Bot) -> bool:
-        if self.result is None:
+        entry = self.results.get(id(event))
+        if entry is None:
             return False
-        if await self.fn(event, bot, _state, self.result.result):
-            _state[ALCONNA_RESULT] = self.result
-            self.result = None
+        ref, arp = entry
+        if ref() is not event:
+            self.results.pop(id(event), None)
+            return False
+        if await self.fn(event, bot, _state, arp.result):
+            _state[ALCONNA_RESULT] = arp
+            self.results.pop(id(event), None)
             return True
         return False
 
